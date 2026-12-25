@@ -102,10 +102,23 @@ body #footer{margin-top:96px;color:var(--ink);font:400 13px/1.7 var(--font-sans)
 @media(max-width:760px){#xt #about,#xt .grid{grid-template-columns:1fr}#xt figure{aspect-ratio:1.65}#xt .grid a:before{float:right;margin:0}#xt section{margin-bottom:64px}#xt h1{font-size:clamp(32px,12.3cqw,40px)}#xt h2,#header .postTitle{font-size:32px}#xt #projects{padding:24px}#header nav a{padding:8px}#header .title-right:has(input){width:100%}#header .subnav-search{flex:1}#header input[type=search]{width:100%}#header .subnav-search button{padding:14px 16px}}
 @media(max-width:600px){html body{padding:24px}body #header{margin-bottom:32px;gap:8px}#header .blogTitle{font-size:20px}#header .circle{padding:8px}#header .title-right{gap:2px}#header nav{font-size:13px;justify-content:flex-start}#header nav a{padding:8px 4px}#content .SideNav-item{padding:16px;align-items:flex-start!important;flex-direction:column;gap:8px}#content .SideNav-icon{display:none}#content .listLabels{flex-wrap:wrap}#content .listTitle{font-size:15px}#postBody img{border-radius:20px}#postBody :is(h1,h2){font-size:24px}#header .tagTitle{display:block;font-size:24px}body .pagination a{padding:12px 16px}}
 @media(prefers-reduced-motion:reduce){html body *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+#xt-home-bar{position:fixed;top:0;left:0;z-index:110;padding:calc(16px + env(safe-area-inset-top,0px)) 0 0 calc(16px + env(safe-area-inset-left,0px))}
+#xt-home-bar a{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;height:44px;border-radius:999px;background:var(--ink);color:var(--paper);font:500 15px/1.4 var(--font-sans);text-decoration:none}
+#xt-home-bar a:hover{background:color-mix(in srgb,var(--ink) 90%,var(--paper))}
+#xt-home-bar a:active{background:var(--color-sage)}
+body:has(#xt-home-bar) #header #buttonHome{display:none!important}
+@media(max-width:1300px){
+ #xt-home-bar{right:0;background:var(--paper);padding:calc(8px + env(safe-area-inset-top,0px)) 0 8px calc(16px + env(safe-area-inset-left,0px))}
+ html:has(#xt-home-bar){scroll-padding-top:calc(68px + env(safe-area-inset-top,0px))}
+ html body:has(#xt-home-bar){padding-top:calc(80px + env(safe-area-inset-top,0px))}
+}
 </style>
 <script src='https://blog.meekdai.com/Gmeek/plugins/GmeekBSZ.js'></script>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
+ if(!document.getElementById('xt-home-bar')){
+  document.body.insertAdjacentHTML('afterbegin','<div id="xt-home-bar"><a href="/"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>首页</a></div>');
+ }
  const btn=document.querySelector('#header a[onclick*="modeSwitch"]');
  if(btn){
   btn.setAttribute('role','button'); btn.tabIndex=0;
@@ -158,7 +171,7 @@ if (['/', '/index.html'].includes(location.pathname)) {
   content.insertAdjacentHTML('afterbegin', `
 
 <div id="xt">
-<nav aria-label="主页导航"><a href="/">首页</a><a href="#learn">知识库</a><a href="#projects">项目实验室</a><a href="#posts">个人博客</a><a href="#about">关于我</a></nav>
+<nav aria-label="主页导航"><a href="#learn">知识库</a><a href="#projects">项目实验室</a><a href="#posts">个人博客</a><a href="#about">关于我</a></nav>
 <section id="about"><div><span class="eyebrow">硬件实验与编程笔记</span><h1>你好，<span>我是小特。</span></h1>
 <p>我喜欢折腾 FPGA 和嵌入式开发，也在探索 AI 工具。这里记录我怎么搭电路、写代码，以及遇到问题后怎么一步步解决。</p>
 <a href="https://github.com/niffffty">我的 GitHub ↗</a></div><figure><img src="https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&amp;fit=crop&amp;w=1200&amp;q=82" alt="" fetchpriority="high" onerror="this.parentElement.classList.add('failed')"></figure></section>
