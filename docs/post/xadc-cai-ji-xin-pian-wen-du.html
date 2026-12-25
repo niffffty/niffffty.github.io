@@ -6,6 +6,52 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <link href='https://mirrors.sustech.edu.cn/cdnjs/ajax/libs/Primer/21.0.7/primer.css' rel='stylesheet' />
     <script src='https://blog.meekdai.com/Gmeek/plugins/GmeekBSZ.js'></script>
+<script>
+if (['/', '/index.html'].includes(location.pathname)) {
+ document.addEventListener('DOMContentLoaded', () => {
+  const content = document.querySelector('#content');
+  if (!content || document.querySelector('#xt')) return;
+  const intro = content.firstElementChild;
+  if (intro && intro.textContent.trim() === '硬件实验与编程笔记') intro.remove();
+  content.insertAdjacentHTML('afterbegin', `
+<style>
+#header{align-items:center;flex-wrap:wrap;gap:6px}
+#header .blogTitle{display:inline;font:700 clamp(18px,4vw,28px) sans-serif;vertical-align:middle}
+#header .avatar{width:42px;height:42px;vertical-align:middle}
+#xt{--ink:#096b62;--line:#d1dedb;line-height:1.65;margin-bottom:14px}
+html[data-color-mode=dark] #xt{--ink:#76e4cf;--line:#36504b}
+#xt a{color:var(--ink);text-decoration:none}
+#xt a:hover{text-decoration:underline}
+#xt nav,#xt .links{display:flex;gap:8px 20px;flex-wrap:wrap;font-size:14px}
+#xt nav{padding-bottom:18px}
+#xt section{scroll-margin-top:15px}
+#xt #about{padding:clamp(18px,4vw,36px);background:#103c38 radial-gradient(#ffffff16 1px,transparent 1px) 0 0/16px 16px;color:#fff;border-radius:18px}
+#xt h1{font-size:clamp(26px,5vw,40px);margin:0;letter-spacing:.02em}
+#xt p{margin:10px 0 18px;max-width:32em}
+#xt #about a{color:#9df5d7;font-weight:bold}
+#xt h2{font-size:19px;margin:28px 0 10px}
+#xt .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,196px),1fr));gap:12px}
+#xt .grid a{padding:16px;border:1px solid var(--line);border-radius:12px;font-size:14px;color:inherit}
+#xt strong{display:block;font-size:17px;color:var(--ink);margin-bottom:5px}
+#xt .grid a:hover{border-color:var(--ink)}
+</style>
+<div id="xt">
+<nav aria-label="主页导航"><a href="/">首页</a><a href="#learn">知识库</a><a href="#projects">项目实验室</a><a href="#posts">个人博客</a><a href="#about">关于我</a></nav>
+<section id="about"><h1>你好，我是小特。</h1>
+<p>我喜欢折腾 FPGA 和嵌入式开发，也在探索 AI 工具。这里记录我怎么搭电路、写代码，以及遇到问题后怎么一步步解决。</p>
+<a href="https://github.com/niffffty">我的 GitHub ↗</a></section>
+<section id="learn"><h2>知识库 · 精选笔记</h2><div class="grid"><a href="/post/Verilog-ji-chu-yu-fa.html"><strong>FPGA ↗</strong>从 Verilog 基础语法开始</a>
+<a href="/post/xiang-cheng-pai-Orange%20PI%20zero3-shi-xian-NAS.html"><strong>嵌入式 ↗</strong>用香橙派搭建 NAS</a>
+<a href="/post/yong-%20Pi%20Agent%20-da-jian-%20AI%20-shi-pin-gong-zuo-liu-%EF%BC%9A-cong-an-zhuang-dao-shi-zhan.html"><strong>AI 与编程 ↗</strong>用 Pi Agent 制作视频</a></div></section>
+<section id="projects"><h2>项目实验室</h2><div class="links">
+<a href="https://github.com/niffffty/Hardware_Hi3535_NVR">Hi3535 NVR 硬件 ↗</a>
+<a href="https://github.com/niffffty/my_labview_code">LabVIEW 代码 ↗</a></div></section>
+<section id="posts"><h2>最新文章</h2><a href="/tag.html">查看全部文章与标签 →</a></section>
+</div>`);
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+ });
+}
+</script>
     <link rel="icon" href="https://avatars.githubusercontent.com/u/94451088?v=4"><script>
         let theme = localStorage.getItem("meek_theme") || "light";
         document.documentElement.setAttribute("data-color-mode", theme);
@@ -812,7 +858,7 @@ body{box-sizing: border-box;min-width: 200px;max-width: 900px;margin: 20px auto;
 <div class="comments" id="comments"></div>
 
 </div>
-    <div id="footer"><div id="footer1">Copyright © <span id="copyrightYear"></span> <a href="https://niffffty.github.io">吴广喆的blog</a></div>
+    <div id="footer"><div id="footer1">Copyright © <span id="copyrightYear"></span> <a href="https://niffffty.github.io">小特的网站</a></div>
 <div id="footer2">
     <span id="runday"></span><span>Powered by <a href="https://meekdai.com/Gmeek.html" target="_blank">Gmeek</a></span>
 </div>
