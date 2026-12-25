@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html data-color-mode="light" data-dark-theme="dark" data-light-theme="light" lang="zh-CN">
+<head>
+    <meta content="text/html; charset=utf-8" http-equiv="content-type" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <link href='https://mirrors.sustech.edu.cn/cdnjs/ajax/libs/Primer/21.0.7/primer.css' rel='stylesheet' />
+    <script src='https://blog.meekdai.com/Gmeek/plugins/GmeekBSZ.js'></script>
+<script>
+if (['/', '/index.html'].includes(location.pathname)) {
+ document.addEventListener('DOMContentLoaded', () => {
+  const content = document.querySelector('#content');
+  if (!content || document.querySelector('#xt')) return;
+  const intro = content.firstElementChild;
+  if (intro && intro.textContent.trim() === '硬件实验与编程笔记') intro.remove();
+  content.insertAdjacentHTML('afterbegin', `
+<style>
+#header{align-items:center;flex-wrap:wrap;gap:6px}
+#header .blogTitle{display:inline;font:700 clamp(18px,4vw,28px) sans-serif;vertical-align:middle}
+#header .avatar{width:42px;height:42px;vertical-align:middle}
+#xt{--ink:#096b62;--line:#d1dedb;line-height:1.65;margin-bottom:14px}
+html[data-color-mode=dark] #xt{--ink:#76e4cf;--line:#36504b}
+#xt a{color:var(--ink);text-decoration:none}
+#xt a:hover{text-decoration:underline}
+#xt nav,#xt .links{display:flex;gap:8px 20px;flex-wrap:wrap;font-size:14px}
+#xt nav{padding-bottom:18px}
+#xt section{scroll-margin-top:15px}
+#xt #about{padding:clamp(18px,4vw,36px);background:#103c38 radial-gradient(#ffffff16 1px,transparent 1px) 0 0/16px 16px;color:#fff;border-radius:18px}
+#xt h1{font-size:clamp(26px,5vw,40px);margin:0;letter-spacing:.02em}
+#xt p{margin:10px 0 18px;max-width:32em}
+#xt #about a{color:#9df5d7;font-weight:bold}
+#xt h2{font-size:19px;margin:28px 0 10px}
+#xt .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,196px),1fr));gap:12px}
+#xt .grid a{padding:16px;border:1px solid var(--line);border-radius:12px;font-size:14px;color:inherit}
+#xt strong{display:block;font-size:17px;color:var(--ink);margin-bottom:5px}
+#xt .grid a:hover{border-color:var(--ink)}
+</style>
+<div id="xt">
+<nav aria-label="主页导航"><a href="/">首页</a><a href="#learn">知识库</a><a href="#projects">项目实验室</a><a href="#posts">个人博客</a><a href="#about">关于我</a></nav>
+<section id="about"><h1>你好，我是小特。</h1>
+<p>我喜欢折腾 FPGA 和嵌入式开发，也在探索 AI 工具。这里记录我怎么搭电路、写代码，以及遇到问题后怎么一步步解决。</p>
+<a href="https://github.com/niffffty">我的 GitHub ↗</a></section>
+<section id="learn"><h2>知识库 · 精选笔记</h2><div class="grid"><a href="/post/Verilog-ji-chu-yu-fa.html"><strong>FPGA ↗</strong>从 Verilog 基础语法开始</a>
+<a href="/post/xiang-cheng-pai-Orange%20PI%20zero3-shi-xian-NAS.html"><strong>嵌入式 ↗</strong>用香橙派搭建 NAS</a>
+<a href="/post/yong-%20Pi%20Agent%20-da-jian-%20AI%20-shi-pin-gong-zuo-liu-%EF%BC%9A-cong-an-zhuang-dao-shi-zhan.html"><strong>AI 与编程 ↗</strong>用 Pi Agent 制作视频</a></div></section>
+<section id="projects"><h2>项目实验室</h2><div class="links">
+<a href="https://github.com/niffffty/Hardware_Hi3535_NVR">Hi3535 NVR 硬件 ↗</a>
+<a href="https://github.com/niffffty/my_labview_code">LabVIEW 代码 ↗</a></div></section>
+<section id="posts"><h2>最新文章</h2><a href="/tag.html">查看全部文章与标签 →</a></section>
+</div>`);
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+ });
+}
+</script>
+    <link rel="icon" href="https://avatars.githubusercontent.com/u/94451088?v=4"><script>
+        let theme = localStorage.getItem("meek_theme") || "light";
+        document.documentElement.setAttribute("data-color-mode", theme);
+    </script>
+<meta name="description" content="## 1. DDR3 信号分组
+
+这块 FPGA 核心板用的是 16 位 DDR3。">
+<meta property="og:title" content="FPGA + DDR3 核心板设计笔记：PCB 布线规则">
+<meta property="og:description" content="## 1. DDR3 信号分组
+
+这块 FPGA 核心板用的是 16 位 DDR3。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://niffffty.github.io/post/FPGA%20%2B%20DDR3%20-he-xin-ban-she-ji-bi-ji-%EF%BC%9APCB%20-bu-xian-gui-ze.html">
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/94451088?v=4">
+<title>FPGA + DDR3 核心板设计笔记：PCB 布线规则</title>
+
+
+
+</head>
+<style>
+body{box-sizing: border-box;min-width: 200px;max-width: 900px;margin: 20px auto;padding: 45px;font-size: 16px;font-family: sans-serif;line-height: 1.25;}
+#header{display:flex;padding-bottom:8px;border-bottom: 1px solid var(--borderColor-muted, var(--color-border-muted));margin-bottom: 16px;}
+#footer {margin-top:64px; text-align: center;font-size: small;}
+
+</style>
+
+<style>
+.postTitle{margin: auto 0;font-size:40px;font-weight:bold;}
+.title-right{display:flex;margin:auto 0 0 auto;}
+.title-right .circle{padding: 14px 16px;margin-right:8px;}
+#postBody{border-bottom: 1px solid var(--color-border-default);padding-bottom:36px;}
+#postBody hr{height:2px;}
+#cmButton{height:48px;margin-top:48px;}
+#comments{margin-top:64px;}
+.g-emoji{font-size:24px;}
+@media (max-width: 600px) {
+    body {padding: 8px;}
+    .postTitle{font-size:24px;}
+}
+
+</style>
+
+
+
+
+<body>
+    <div id="header">
+<h1 class="postTitle">FPGA + DDR3 核心板设计笔记：PCB 布线规则</h1>
+<div class="title-right">
+    <a href="https://niffffty.github.io" id="buttonHome" class="btn btn-invisible circle" title="首页">
+        <svg class="octicon" width="16" height="16">
+            <path id="pathHome" fill-rule="evenodd"></path>
+        </svg>
+    </a>
+    
+    <a href="https://github.com/niffffty/niffffty.github.io/issues/44" target="_blank" class="btn btn-invisible circle" title="Issue">
+        <svg class="octicon" width="16" height="16">
+            <path id="pathIssue" fill-rule="evenodd"></path>
+        </svg>
+    </a>
+    
+
+    <a class="btn btn-invisible circle" onclick="modeSwitch();" title="切换主题">
+        <svg class="octicon" width="16" height="16" >
+            <path id="themeSwitch" fill-rule="evenodd"></path>
+        </svg>
+    </a>
+
+</div>
+</div>
+    <div id="content">
+<div class="markdown-body" id="postBody"><h2>1. DDR3 信号分组</h2>
+<p>这块 FPGA 核心板用的是 16 位 DDR3。按原理图里的信号清单，FPGA 和 DDR3 之间共 <strong>48 根信号线</strong>。在 Allegro 里设规则时分三组。</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>分组</th>
+<th>信号</th>
+<th align="right">根数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>低字节</td>
+<td>DQ0～DQ7、LDQS_P、LDQS_N、LDM</td>
+<td align="right">11</td>
+</tr>
+<tr>
+<td>高字节</td>
+<td>DQ8～DQ15、UDQS_P、UDQS_N、UDM</td>
+<td align="right">11</td>
+</tr>
+<tr>
+<td>控制线与时钟线（含地址）</td>
+<td>A0～A13、BA0～BA2、CS_N、RAS_N、CAS_N、WE_N、CKE、ODT、RESET_N、CLK_P、CLK_N</td>
+<td align="right">26</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p>前两组各有 8 根数据线、2 根 DQS 和 1 根 DM。第三组有 14 根地址线、3 根 Bank 地址线、7 根控制线和 2 根时钟线。差分对的 P、N 各算一根，电源、地、VREF 和 ZQ 电阻走线不计入这 48 根。</p>
+<h2>2. 阻抗、等长</h2>
+<p>手册：UG020012，第 6.4 节原理图、第 6.6 节 PCB。</p>
+<ul>
+<li>单端 50 Ω：DQ、DM、地址和控制线。</li>
+<li>差分 100 Ω：LDQS、UDQS、CLK，共 3 对。CLK 阻抗容差 ±10%。</li>
+</ul>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>检查项目</th>
+<th>本板记录的目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLK、LDQS、UDQS 各自的 P/N 长度差</td>
+<td>每对小于 5 mil</td>
+</tr>
+<tr>
+<td>同一字节内 DQ、DM 相对本组 DQS 的长度差</td>
+<td>小于 50 mil</td>
+</tr>
+<tr>
+<td>字节组走线长度</td>
+<td>控制在 1500 mil 以内</td>
+</tr>
+<tr>
+<td>CLK 与地址、控制线</td>
+<td>CLK 略长，建议长度差小于 200 mil</td>
+</tr>
+<tr>
+<td>两个字节组之间</td>
+<td>可错开 200～300 mil</td>
+</tr>
+<tr>
+<td>DQS 换层</td>
+<td>不超过 2 次</td>
+</tr>
+<tr>
+<td>ZQ 电阻走线</td>
+<td>小于 100 mil</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p>时延关系：<code class="notranslate">0 &lt; tCLK − tDQS &lt; TCK / 4</code>。计算时计入 FPGA 封装延迟和过孔延迟。</p>
+<h2>3. 六层板叠层</h2>
+<p>嘉立创 JLC06161H-3313E，成品板厚 1.65 mm ±10%。L3、L4 都走信号，选 3313E 是因为这两层隔得比较远。</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>层</th>
+<th>用途</th>
+<th>本次优先安排的信号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1 · TOP</td>
+<td>顶层</td>
+<td>器件引出，按顶层阻抗参数走线</td>
+</tr>
+<tr>
+<td>L2 · GND</td>
+<td>地平面</td>
+<td>参考平面</td>
+</tr>
+<tr>
+<td>L3 · SIG1</td>
+<td>内层信号</td>
+<td>CLK、两对 DQS、DQ0～15、LDM、UDM</td>
+</tr>
+<tr>
+<td>L4 · SIG2</td>
+<td>内层信号</td>
+<td>A0～13、BA0～2、CS_N、RAS_N、CAS_N、WE_N、CKE、ODT、RESET_N</td>
+</tr>
+<tr>
+<td>L5 · PWR</td>
+<td>电源平面</td>
+<td>参考平面</td>
+</tr>
+<tr>
+<td>L6 · BOTTOM</td>
+<td>底层</td>
+<td>暂未记录 DDR3 分配</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h2>4. 线宽和差分对内间距</h2>
+<p>嘉立创阻抗计算器里先选叠层和参考层。单端填 50 Ω 求线宽，差分填 100 Ω 和对内间距求线宽。TOP 的差分间距填 6 mil，SIG1 填 8 mil。</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>走线层</th>
+<th align="right">50 Ω 单端线宽</th>
+<th align="right">100 Ω 差分线宽</th>
+<th align="right">差分对内间距</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TOP</td>
+<td align="right">5.7 mil</td>
+<td align="right">4.1 mil</td>
+<td align="right">6 mil</td>
+</tr>
+<tr>
+<td>SIG1</td>
+<td align="right">5.1 mil</td>
+<td align="right">4 mil</td>
+<td align="right">8 mil</td>
+</tr>
+<tr>
+<td>SIG2</td>
+<td align="right">5.1 mil</td>
+<td align="right">暂不用</td>
+<td align="right">暂不用</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<h2>5. 线间距</h2>
+<p>H 是走线到参考平面的距离。TOP 为 0.0994 mm，SIG1 和 SIG2 都是 0.1 mm。三层的 H 都按 4 mil 取，3H 取 12 mil，5H 取 20 mil。</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>信号</th>
+<th>间距规则</th>
+<th>本板取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同组 DQ 之间、同组地址线之间</td>
+<td>≥ 3H</td>
+<td>≥ 12 mil</td>
+</tr>
+<tr>
+<td>不同字节组之间、地址与数据之间</td>
+<td>≥ 5H</td>
+<td>≥ 20 mil</td>
+</tr>
+<tr>
+<td>DQS 或 CLK 与其他信号之间</td>
+<td>≥ 5H</td>
+<td>≥ 20 mil</td>
+</tr>
+<tr>
+<td>同一差分对的 P 与 N 之间</td>
+<td>按阻抗结果</td>
+<td>TOP 6 mil，SIG1 8 mil</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>
+<p>蛇形线间距：单端 3W，差分 5W。W 取所在层的线宽，间距的测量方式待核对。</p>
+<h2>6. Allegro 规则设置与走线（未完待续）</h2>
+<ul class="contains-task-list">
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> Physical：各层线宽、差分间距、过孔。</li>
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> Spacing：组内、跨组、DQS 和 CLK 与其他信号的间距。</li>
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> Electrical：Static Phase、字节组相对延迟、封装补偿。</li>
+<li class="task-list-item"><input type="checkbox" id="" disabled="" class="task-list-item-checkbox" aria-label="Incomplete task"> 实际走线、调长前后对比、DRC 结果。</li>
+</ul>
+<p>相关笔记：<a href="https://niffffty.github.io/post/OrCAD%20Capture%20CIS%20%2B%20Allegro%20-chang-yong-cao-zuo.html" rel="nofollow">OrCAD Capture CIS + Allegro 常用操作</a></p></div>
+<div style="font-size:small;margin-top:8px;float:right;"></div>
+
+<button class="btn btn-block" type="button" onclick="openComments()" id="cmButton">评论</button>
+<div class="comments" id="comments"></div>
+
+</div>
+    <div id="footer"><div id="footer1">Copyright © <span id="copyrightYear"></span> <a href="https://niffffty.github.io">小特的网站</a></div>
+<div id="footer2">
+    <span id="runday"></span><span>Powered by <a href="https://meekdai.com/Gmeek.html" target="_blank">Gmeek</a></span>
+</div>
+
+<script>
+var now=new Date();
+document.getElementById("copyrightYear").innerHTML=now.getFullYear();
+
+if(""!=""){
+    var startSite=new Date("");
+    var diff=now.getTime()-startSite.getTime();
+    var diffDay=Math.floor(diff/(1000*60*60*24));
+    document.getElementById("runday").innerHTML="网站运行 "+diffDay+" 天"+" • ";
+}
+</script></div>
+</body>
+<script>
+var IconList={'sun': 'M8 10.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM8 12a4 4 0 100-8 4 4 0 000 8zM8 0a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0V.75A.75.75 0 018 0zm0 13a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 018 13zM2.343 2.343a.75.75 0 011.061 0l1.06 1.061a.75.75 0 01-1.06 1.06l-1.06-1.06a.75.75 0 010-1.06zm9.193 9.193a.75.75 0 011.06 0l1.061 1.06a.75.75 0 01-1.06 1.061l-1.061-1.06a.75.75 0 010-1.061zM16 8a.75.75 0 01-.75.75h-1.5a.75.75 0 010-1.5h1.5A.75.75 0 0116 8zM3 8a.75.75 0 01-.75.75H.75a.75.75 0 010-1.5h1.5A.75.75 0 013 8zm10.657-5.657a.75.75 0 010 1.061l-1.061 1.06a.75.75 0 11-1.06-1.06l1.06-1.06a.75.75 0 011.06 0zm-9.193 9.193a.75.75 0 010 1.06l-1.06 1.061a.75.75 0 11-1.061-1.06l1.06-1.061a.75.75 0 011.061 0z', 'moon': 'M9.598 1.591a.75.75 0 01.785-.175 7 7 0 11-8.967 8.967.75.75 0 01.961-.96 5.5 5.5 0 007.046-7.046.75.75 0 01.175-.786zm1.616 1.945a7 7 0 01-7.678 7.678 5.5 5.5 0 107.678-7.678z', 'sync': 'M1.705 8.005a.75.75 0 0 1 .834.656 5.5 5.5 0 0 0 9.592 2.97l-1.204-1.204a.25.25 0 0 1 .177-.427h3.646a.25.25 0 0 1 .25.25v3.646a.25.25 0 0 1-.427.177l-1.38-1.38A7.002 7.002 0 0 1 1.05 8.84a.75.75 0 0 1 .656-.834ZM8 2.5a5.487 5.487 0 0 0-4.131 1.869l1.204 1.204A.25.25 0 0 1 4.896 6H1.25A.25.25 0 0 1 1 5.75V2.104a.25.25 0 0 1 .427-.177l1.38 1.38A7.002 7.002 0 0 1 14.95 7.16a.75.75 0 0 1-1.49.178A5.5 5.5 0 0 0 8 2.5Z', 'home': 'M6.906.664a1.749 1.749 0 0 1 2.187 0l5.25 4.2c.415.332.657.835.657 1.367v7.019A1.75 1.75 0 0 1 13.25 15h-3.5a.75.75 0 0 1-.75-.75V9H7v5.25a.75.75 0 0 1-.75.75h-3.5A1.75 1.75 0 0 1 1 13.25V6.23c0-.531.242-1.034.657-1.366l5.25-4.2Zm1.25 1.171a.25.25 0 0 0-.312 0l-5.25 4.2a.25.25 0 0 0-.094.196v7.019c0 .138.112.25.25.25H5.5V8.25a.75.75 0 0 1 .75-.75h3.5a.75.75 0 0 1 .75.75v5.25h2.75a.25.25 0 0 0 .25-.25V6.23a.25.25 0 0 0-.094-.195Z', 'github': 'M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z'};
+var utterancesLoad=0;
+
+let themeSettings={
+    "dark": ["dark","moon","#00f0ff","dark-blue"],
+    "light": ["light","sun","#ff5000","github-light"],
+    "auto": ["auto","sync","","preferred-color-scheme"]
+};
+function changeTheme(mode, icon, color, utheme){
+    document.documentElement.setAttribute("data-color-mode",mode);
+    document.getElementById("themeSwitch").setAttribute("d",value=IconList[icon]);
+    document.getElementById("themeSwitch").parentNode.style.color=color;
+    if(utterancesLoad==1){utterancesTheme(utheme);}
+}
+function modeSwitch(){
+    let currentMode=document.documentElement.getAttribute('data-color-mode');
+    let newMode = currentMode === "light" ? "dark" : currentMode === "dark" ? "auto" : "light";
+    localStorage.setItem("meek_theme", newMode);
+    if(themeSettings[newMode]){
+        changeTheme(...themeSettings[newMode]);
+    }
+}
+function utterancesTheme(theme){
+    const message={type:'set-theme',theme: theme};
+    const iframe=document.getElementsByClassName('utterances-frame')[0];
+    iframe.contentWindow.postMessage(message,'https://utteranc.es');
+}
+if(themeSettings[theme]){changeTheme(...themeSettings[theme]);}
+console.log("\n %c Gmeek last https://github.com/Meekdai/Gmeek \n","padding:5px 0;background:#02d81d;color:#fff");
+</script>
+
+<script>
+document.getElementById("pathHome").setAttribute("d",IconList["home"]);
+document.getElementById("pathIssue").setAttribute("d",IconList["github"]);
+
+
+
+function openComments(){
+    cm=document.getElementById("comments");
+    cmButton=document.getElementById("cmButton");
+    cmButton.disabled=true;
+    cmButton.innerHTML="loading";
+    span=document.createElement("span");
+    span.setAttribute("class","AnimatedEllipsis");
+    cmButton.appendChild(span);
+
+    script=document.createElement("script");
+    script.setAttribute("src","https://utteranc.es/client.js");
+    script.setAttribute("repo","niffffty/niffffty.github.io");
+    script.setAttribute("issue-term","title");
+    
+    if(localStorage.getItem("meek_theme")=="dark"){script.setAttribute("theme","dark-blue");}
+    else if(localStorage.getItem("meek_theme")=="light") {script.setAttribute("theme","github-light");}
+    else{script.setAttribute("theme","preferred-color-scheme");}
+    
+    script.setAttribute("crossorigin","anonymous");
+    script.setAttribute("async","");
+    cm.appendChild(script);
+
+    int=self.setInterval("iFrameLoading()",200);
+}
+
+function iFrameLoading(){
+    var utterances=document.getElementsByClassName('utterances');
+    if(utterances.length==1){
+        if(utterances[0].style.height!=""){
+            utterancesLoad=1;
+            int=window.clearInterval(int);
+            document.getElementById("cmButton").style.display="none";
+            console.log("utterances Load OK");
+        }
+    }
+}
+
+
+
+</script>
+
+
+</html>
