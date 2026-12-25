@@ -63,8 +63,14 @@ body #content .SideNav{display:block;min-width:0;border:0!important;background:n
 #content .Label,#content .Label a,#content .Counter{font:500 13px/1.4 var(--font-sans);color:var(--ink)!important;border:0!important}
 #content .Label{background:#8b9d7726!important;border-radius:var(--badge);padding:6px 14px!important;height:auto;margin:0}
 #content .LabelTime{background:transparent!important;font-variant-numeric:tabular-nums}
-#content .LabelName:has(a[href*="工具"]),#taglabel .Label:nth-child(even){background:#d4a37333!important}
-#content .Label:is(button,.LabelName):hover{background:#8b9d7744!important}
+#content :is(.LabelName,button.Label){--tint:var(--color-sage);--label-ink:#405332;--strength:31%;background:color-mix(in srgb,var(--tint) var(--strength),var(--paper))!important;color:var(--label-ink)!important;font-weight:600}
+#content .LabelName a,#content button.Label .Counter{color:inherit!important;font-weight:600}
+#content :is(.LabelName,button.Label)[style*="d73a4a" i]{--tint:#c57c69;--label-ink:#853d30}
+#content :is(.LabelName,button.Label)[style*="0e8a16" i]{--tint:var(--color-terracotta);--label-ink:#70431d}
+#content :is(.LabelName,button.Label):is([style*="d4c5f9" i],[style*="fbca04" i]),#content #taglabel button.Label:not([style]){--tint:var(--color-lake);--label-ink:#2e564b}
+#content :is(button.Label,.LabelName):hover{--strength:43%}
+html[data-color-mode=dark] #content :is(.LabelName,button.Label){--label-ink:var(--ink);--strength:25%}
+html[data-color-mode=dark] #content :is(.LabelName,button.Label):hover{--strength:34%}
 #taglabel{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:32px}
 #header .subnav-search{display:flex;width:auto;max-width:100%;align-items:center;gap:8px;margin:0}
 #header .subnav-search-icon{display:none}
