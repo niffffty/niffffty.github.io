@@ -111,8 +111,26 @@ document.addEventListener('DOMContentLoaded',()=>{
  const empty=document.querySelector('.notFind');
  status.setAttribute('role','status'); empty.setAttribute('role','status');
  const button=input.nextElementSibling;
+ function fpgaCategory(){
+  const tags=document.querySelector('#taglabel');
+  if(tags.dataset.fpga || !Array.isArray(window.tagList))return;
+  const rows=Array.from(document.querySelectorAll('.lists'));
+  if(!rows.length)return;
+  tags.dataset.fpga='1';
+  const matches=rows.filter(row=>row.classList.contains('FPGA')||/FPGA|Verilog|Vivado|AXI4|FIFO|XADC|ILA，|MIG核|时钟ip核|RAM读写|时序优化|DDR3测试工程|ddr3报错/i.test(row.querySelector('.listTitle')?.textContent||''));
+  matches.forEach(row=>row.classList.add('FPGA'));
+  let tab=Array.from(tags.querySelectorAll('button')).find(el=>el.firstChild.textContent.trim()==='FPGA');
+  if(!tab){
+   tab=document.createElement('button');tab.className='Label';tab.type='button';
+   tab.append('FPGA ');const count=document.createElement('span');count.className='Counter';tab.append(count);
+   tab.onclick=()=>updateShowTag('FPGA');tags.append(tab);
+  }
+  tab.querySelector('.Counter').textContent=matches.length;
+  if(!tagList.includes('FPGA'))tagList.push('FPGA');
+  if(location.hash==='#FPGA')setClassDisplay('FPGA');
+ }
  function ready(){
-  if(document.querySelector('#taglabel button')){button.disabled=false;input.disabled=false;return true}
+  if(document.querySelector('#taglabel button')){fpgaCategory();button.disabled=false;input.disabled=false;return true}
   return false;
  }
  if(!ready()){
@@ -137,9 +155,9 @@ if (['/', '/index.html'].includes(location.pathname)) {
 <section id="about"><div><span class="eyebrow">硬件实验与编程笔记</span><h1>你好，<span>我是小特。</span></h1>
 <p>我喜欢折腾 FPGA 和嵌入式开发，也在探索 AI 工具。这里记录我怎么搭电路、写代码，以及遇到问题后怎么一步步解决。</p>
 <a href="https://github.com/niffffty">我的 GitHub ↗</a></div><figure><img src="https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&amp;fit=crop&amp;w=1200&amp;q=82" alt="" fetchpriority="high" onerror="this.parentElement.classList.add('failed')"></figure></section>
-<section id="learn"><h2>知识库 · 精选笔记</h2><div class="grid"><a href="/post/Verilog-ji-chu-yu-fa.html"><strong>FPGA ↗</strong>从 Verilog 基础语法开始</a>
-<a href="/post/xiang-cheng-pai-Orange%20PI%20zero3-shi-xian-NAS.html"><strong>嵌入式 ↗</strong>用香橙派搭建 NAS</a>
-<a href="/post/yong-%20Pi%20Agent%20-da-jian-%20AI%20-shi-pin-gong-zuo-liu-%EF%BC%9A-cong-an-zhuang-dao-shi-zhan.html"><strong>AI 与编程 ↗</strong>用 Pi Agent 制作视频</a></div></section>
+<section id="learn"><h2>知识库 · 笔记分类</h2><div class="grid"><a href="/tag.html#硬件"><strong>硬件 ↗</strong>电路、PCB 与核心板设计</a>
+<a href="/tag.html#FPGA"><strong>FPGA ↗</strong>Verilog、IP 核与时序调试</a>
+<a href="/tag.html#工具"><strong>工具 ↗</strong>开发软件、脚本与 AI 工具</a></div></section>
 <section id="projects"><h2>项目实验室</h2><div class="links">
 <a href="https://github.com/niffffty/Hardware_Hi3535_NVR">Hi3535 NVR 硬件 ↗</a>
 <a href="https://github.com/niffffty/my_labview_code">LabVIEW 代码 ↗</a></div></section>
