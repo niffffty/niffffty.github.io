@@ -56,8 +56,9 @@ body #header{border:0;display:flex;align-items:center;gap:16px;flex-wrap:wrap;ma
 #xt #projects{display:flex;align-items:center;gap:24px;justify-content:space-between;flex-wrap:wrap;padding:32px;background:#8b9d771a;border-radius:48px 72px 40px 56px}
 #xt #posts{justify-content:space-between;margin-bottom:24px}
 body #content .SideNav{display:block;min-width:0;border:0!important;background:none}
-#content .SideNav-item{background:transparent;border:0;box-shadow:none;padding:20px 16px;gap:16px;border-radius:24px;color:var(--ink)!important;align-items:center}
-#content .SideNav-item:hover{background:#8b9d771f}
+#content .SideNav-item{--row-fill:color-mix(in srgb,var(--card) 68%,var(--paper));background-color:var(--row-fill);margin:0 0 8px;border:0;box-shadow:none;padding:20px 16px;gap:16px;border-radius:24px;color:var(--ink)!important;align-items:center}
+#content .SideNav>.SideNav-item:nth-of-type(even),#content .lists:nth-child(even of .lists:not([style*="display: none"]))>.SideNav-item{--row-fill:color-mix(in srgb,var(--color-sage) 13%,var(--paper))}
+#content .SideNav-item:is(:hover,:focus-visible){background-color:color-mix(in srgb,var(--color-sage) 16%,var(--row-fill))}
 #content .listTitle{font-size:17px;white-space:normal;overflow-wrap:anywhere}
 #content .listLabels{display:flex;align-items:center;gap:8px}
 #content .Label,#content .Label a,#content .Counter{font:500 13px/1.4 var(--font-sans);color:var(--ink)!important;border:0!important}
@@ -99,7 +100,7 @@ html[data-color-mode=dark] #postBody pre span{color:var(--ink)}
 body #footer{margin-top:96px;color:var(--ink);font:400 13px/1.7 var(--font-sans)}
 @media(max-width:960px){#header nav{order:3;width:100%;justify-content:center}#xt #about{gap:24px}#xt .grid{gap:16px}#xt .grid a{padding:24px}}
 @media(max-width:760px){#xt #about,#xt .grid{grid-template-columns:1fr}#xt figure{aspect-ratio:1.65}#xt .grid a:before{float:right;margin:0}#xt section{margin-bottom:64px}#xt h1{font-size:clamp(32px,12.3cqw,40px)}#xt h2,#header .postTitle{font-size:32px}#xt #projects{padding:24px}#header nav a{padding:8px}#header .title-right:has(input){width:100%}#header .subnav-search{flex:1}#header input[type=search]{width:100%}#header .subnav-search button{padding:14px 16px}}
-@media(max-width:600px){html body{padding:24px}body #header{margin-bottom:32px;gap:8px}#header .blogTitle{font-size:20px}#header .circle{padding:8px}#header .title-right{gap:2px}#header nav{font-size:13px;justify-content:flex-start}#header nav a{padding:8px 4px}#content .SideNav-item{padding:16px 0;align-items:flex-start!important;flex-direction:column;gap:8px}#content .SideNav-icon{display:none}#content .listLabels{flex-wrap:wrap}#content .listTitle{font-size:15px}#postBody img{border-radius:20px}#postBody :is(h1,h2){font-size:24px}#header .tagTitle{display:block;font-size:24px}body .pagination a{padding:12px 16px}}
+@media(max-width:600px){html body{padding:24px}body #header{margin-bottom:32px;gap:8px}#header .blogTitle{font-size:20px}#header .circle{padding:8px}#header .title-right{gap:2px}#header nav{font-size:13px;justify-content:flex-start}#header nav a{padding:8px 4px}#content .SideNav-item{padding:16px;align-items:flex-start!important;flex-direction:column;gap:8px}#content .SideNav-icon{display:none}#content .listLabels{flex-wrap:wrap}#content .listTitle{font-size:15px}#postBody img{border-radius:20px}#postBody :is(h1,h2){font-size:24px}#header .tagTitle{display:block;font-size:24px}body .pagination a{padding:12px 16px}}
 @media(prefers-reduced-motion:reduce){html body *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 <script src='https://blog.meekdai.com/Gmeek/plugins/GmeekBSZ.js'></script>
